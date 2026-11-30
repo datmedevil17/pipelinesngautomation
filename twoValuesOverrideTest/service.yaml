@@ -12,10 +12,9 @@ service:
             store:
               uses: github
               with:
-                connector: test_127344
+                connector: connector_Github_4137_classic
                 type: branch
                 branch: main
-                repo: test-test
                 paths:
                   - twoValuesOverrideTest/k8s
             values:
@@ -27,10 +26,9 @@ service:
             store:
               uses: github
               with:
-                connector: test_127344
+                connector: connector_Github_4137_classic
                 type: branch
                 branch: main
-                repo: test-test
             values:
               - twoValuesOverrideTest/overrides/override-1.yaml
               - twoValuesOverrideTest/overrides/override-2.yaml
