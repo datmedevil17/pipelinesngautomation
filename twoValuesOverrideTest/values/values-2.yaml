@@ -1,0 +1,4 @@
+replicaCount: 2
+fromValues2: "V2-APPLIED"
+valuesPair: "values-2"
+winner: "values-2"

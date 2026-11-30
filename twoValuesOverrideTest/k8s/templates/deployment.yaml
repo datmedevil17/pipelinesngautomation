@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.appName }}-proof
+data:
+  # one key per source -> proves that file was applied
+  fromValues1: "{{ .Values.fromValues1 }}"
+  fromValues2: "{{ .Values.fromValues2 }}"
+  fromOverride1: "{{ .Values.fromOverride1 }}"
+  fromOverride2: "{{ .Values.fromOverride2 }}"
+  # same key in values-1 and values-2 -> shows which one wins
+  valuesPair: "{{ .Values.valuesPair }}"
+  # same key in override-1 and override-2 -> shows which one wins
+  overridePair: "{{ .Values.overridePair }}"
+  # same key in all 4 files -> final winner
+  winner: "{{ .Values.winner }}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.appName }}
+  labels:
+    app: {{ .Values.appName }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.appName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.appName }}
+    spec:
+      containers:
+        - name: {{ .Values.appName }}
+          image: {{ .Values.image }}
+          ports:
+            - containerPort: {{ .Values.port }}

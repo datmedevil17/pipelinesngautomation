@@ -1,0 +1,4 @@
+replicaCount: 4
+fromOverride2: "OV2-APPLIED"
+overridePair: "override-2"
+winner: "override-2"

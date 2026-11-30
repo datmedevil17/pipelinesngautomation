@@ -1,0 +1,36 @@
+# Unified K8s service. Paste into the UI (Service -> YAML), id: svc_two_values_override
+# Source 1 = k8s manifest + its 2 values files
+# Source 2 = values manifest with the 2 "override" files
+service:
+  uses: kubernetes
+  with:
+    manifests:
+      sources:
+        - id: manifest
+          uses: k8s
+          with:
+            store:
+              uses: github
+              with:
+                connector: test_127344
+                type: branch
+                branch: main
+                repo: test-test
+                paths:
+                  - twoValuesOverrideTest/k8s
+            values:
+              - twoValuesOverrideTest/values/values-1.yaml
+              - twoValuesOverrideTest/values/values-2.yaml
+        - id: override
+          uses: values
+          with:
+            store:
+              uses: github
+              with:
+                connector: test_127344
+                type: branch
+                branch: main
+                repo: test-test
+            values:
+              - twoValuesOverrideTest/overrides/override-1.yaml
+              - twoValuesOverrideTest/overrides/override-2.yaml

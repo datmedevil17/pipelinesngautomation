@@ -1,0 +1,7 @@
+appName: two-values-override
+image: nginx:1.25
+port: 80
+replicaCount: 1
+fromValues1: "V1-APPLIED"
+valuesPair: "values-1"
+winner: "values-1"

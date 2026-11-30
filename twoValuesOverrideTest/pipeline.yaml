@@ -1,0 +1,59 @@
+# Simple Unified pipeline for twoValuesOverrideTest.
+# Step 1 prints what the service resolved, step 2 renders (dry run, no cluster change),
+# step 3 prints the rendered manifest.
+pipeline:
+  clone:
+    disabled: true
+  stages:
+    - name: Two Values Override
+      id: twovaluesoverride
+      service: svc_two_values_override
+      environment:
+        id: environment_env_2a02
+        deploy-to: infrastructure_kubernetes_5a5e
+      steps:
+        - name: Manifest evidence
+          id: evidence
+          run:
+            container:
+              image: alpine:3.19
+              connector: DockerConnectorForAutomationTest
+            shell: sh
+            env:
+              PRIMARY: ${{serviceOutput.manifests.primary.uses}}
+              OVERRIDES: ${{serviceOutput.manifests.overrides}}
+              TO_TEMPLATE: ${{serviceOutput.manifests.toTemplate}}
+              TO_RENDER: ${{serviceOutput.manifests.toRender}}
+            script: |-
+              echo "primary    : $PRIMARY"
+              echo "overrides  : $OVERRIDES"
+              echo "toTemplate : $TO_TEMPLATE"
+              echo "toRender   : $TO_RENDER"
+              echo
+              echo "===== fetched files ====="
+              find /harness -type f \( -name 'values-*.yaml' -o -name 'override-*.yaml' -o -name deployment.yaml \) 2>/dev/null | sort
+
+        - name: Dry Run
+          id: dryrun
+          template:
+            uses: k8sDryRunStep
+
+        - name: Rendered manifest
+          id: rendered
+          run:
+            container:
+              image: alpine:3.19
+              connector: DockerConnectorForAutomationTest
+            shell: sh
+            script: |-
+              for f in $(find /harness -type f -name deployment.yaml 2>/dev/null | sort); do
+                if grep -q '{{' "$f"; then s=RAW; else s=RENDERED; fi
+                echo "===== [$s] $f ====="
+                cat "$f"
+                echo
+              done
+      runtime:
+        kubernetes:
+          namespace: default
+          connector: local_rancher_cluster
+      timeout: 15m
