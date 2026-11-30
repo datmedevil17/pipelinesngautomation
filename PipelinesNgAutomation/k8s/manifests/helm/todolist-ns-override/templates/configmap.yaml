@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ template "todolist.fullname" . }}-dummy-cm
+  namespace: {{ .Values.namespace }}
+data:
+  test: "{{ .Values.testVal }}"
