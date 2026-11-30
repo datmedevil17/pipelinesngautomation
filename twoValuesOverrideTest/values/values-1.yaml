@@ -5,3 +5,5 @@ replicaCount: 1
 fromValues1: "V1-APPLIED"
 valuesPair: "values-1"
 winner: "values-1"
+renderedNameV0: "<+pipeline.name>"
+renderedNameV1: "${{pipeline.name}}"
