@@ -1,0 +1,4 @@
+replicaCount: 1
+servicePort: 80
+harness:
+  color: "#{k8s.primary.color}"
