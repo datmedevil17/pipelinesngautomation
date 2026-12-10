@@ -11,7 +11,7 @@ package:
 functions:
   {{ .Values.functionName }}:
     handler: com.serverless.Handler
-    # image: <+artifact.image>
+    # image: <+artifact.image>  -> ${{artifact.image}}    
     events:
       - httpApi:
           path: /time
