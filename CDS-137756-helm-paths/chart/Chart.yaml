@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cds137756-helm
+description: CDS-137756 helm Path/Paths fixture (basic, canary, blue-green, steady-check, test, rollback, uninstall)
+version: 0.1.0
+appVersion: "1.25"
