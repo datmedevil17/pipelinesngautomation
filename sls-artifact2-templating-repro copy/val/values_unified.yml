@@ -1,0 +1,3 @@
+serviceName: serverlessunifieds3
+artifactPath: <+artifact.path>  
+functionName: currentTime

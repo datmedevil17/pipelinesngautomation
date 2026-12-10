@@ -1,0 +1,33 @@
+service: {{ .Values.serviceName }}
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: java21
+
+package:
+  artifact: {{ .Values.artifactPath }}
+
+functions:
+  {{ .Values.functionName }}:
+    handler: com.serverless.Handler
+    # image: <+artifact.image>
+    events:
+      - httpApi:
+          path: /time
+          method: get
+    memorySize: 512      
+  currentTime62:
+    handler: com.serverless.Handler
+    # image: <+artifact.image>
+    events:
+      - httpApi:
+          path: /time1
+          method: get   
+  currentTime765:
+    handler: com.serverless.Handler
+    # image: <+artifact.image>
+    events:
+      - httpApi:
+          path: /time2
+          method: get   
