@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cds133701-bg
+spec:
+  selector:
+    app: cds133701-bg
+    harness.io/color: ${harnessColor}
+  ports:
+    - port: 80
+      targetPort: 5000

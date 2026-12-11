@@ -1,0 +1,27 @@
+# CDS-133701 fixture: minimal K8s BG manifest (harnessColor convention).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cds133701-bg
+  labels:
+    app: cds133701-bg
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cds133701-bg
+      harness.io/color: ${harnessColor}
+  template:
+    metadata:
+      labels:
+        app: cds133701-bg
+        harness.io/color: ${harnessColor}
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:latest
+          args:
+            - -text=v1
+            - -listen=:5000
+          ports:
+            - containerPort: 5000

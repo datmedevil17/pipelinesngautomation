@@ -1,0 +1,39 @@
+pipeline:
+  clone:
+    disabled: true
+  stages:
+  - name: Custom
+    id: stage1
+    steps:
+    - name: Writer
+      id: writer
+      run:
+        container:
+          image: alpine
+          connector: account.harnessImage
+          pull: if-not-exists
+        shell: sh
+        script: |-
+          echo "FOO=one" >> $DRONE_OUTPUT
+        env: {}
+        outputs:
+        - FOO
+      timeout: 5m
+    - name: Reader
+      id: reader
+      run:
+        container:
+          image: alpine
+          connector: account.harnessImage
+          pull: if-not-exists
+        shell: sh
+        script: |-
+          echo "FOO from writer = ${{stage.steps.writer.output.outputVariables.FOO}}"
+      timeout: 5m
+    runtime:
+      kubernetes:
+        namespace: default
+        connector: local_rancher_cluster
+        automount-service-token: true
+        pull: always
+    timeout: 10m
