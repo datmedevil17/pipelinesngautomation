@@ -72,22 +72,6 @@ pipeline:
             - host: ${{stage.inputs.resourceNamePrefix}}-svc-stage
               weight: 0
       timeout: 15m
-    - name: Unset stage weight on route1 nil weight
-      id: unsetWeight
-      run:
-        container:
-          image: bitnami/kubectl
-          connector: account.harnessImage
-          pull: if-not-exists
-        shell: bash
-        script: |-
-          export KUBECONFIG=${{infra.PLUGIN_HARNESS_KUBE_CONFIG_PATH}}
-          P=${{stage.inputs.resourceNamePrefix}}
-          NS=<+infra.namespace>
-          kubectl get httproute $P-route -n $NS -o jsonpath='{range .spec.rules[*]}{range .backendRefs[*]}{.name}{"="}{.weight}{","}{end}{"\n"}{end}'
-          kubectl patch httproute $P-route -n $NS --type=json -p '[{"op":"remove","path":"/spec/rules/0/backendRefs/1/weight"}]'
-          kubectl get httproute $P-route -n $NS -o jsonpath='{range .spec.rules[*]}{range .backendRefs[*]}{.name}{"="}{.weight}{","}{end}{"\n"}{end}'
-      timeout: 15m
     - name: Swap primary with stage service
       id: BgSwapServices
       deploy:
