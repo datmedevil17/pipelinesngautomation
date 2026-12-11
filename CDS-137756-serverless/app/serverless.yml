@@ -1,0 +1,20 @@
+service: {{.Values.serviceName}}
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.12
+  memorySize: 128
+  timeout: 5
+  environment:
+    MSG: {{.Values.msg}}
+    RUN_SEQ: "${{pipeline.sequenceId}}"
+
+package:
+  patterns:
+    - '!**'
+    - handler.py
+
+functions:
+  hello:
+    handler: handler.hello
