@@ -1,0 +1,81 @@
+# CDS-132171 -- Helm Blue/Green fails when the primary service has no color selector.
+# service: CDS-132171-helm-bg/service.yaml (service_helm_cds132171_bg)
+#
+# 1. seedDeploy + seedSwap : normal helm BG deploy, primary/stage services get harness.io/color.
+# 2. breakColor            : removes harness.io/color from the primary service selector.
+# 3. deployNoColor         : helm BG deploy again.
+#    BEFORE fix -> "unhandled value for parsing the color"
+#    AFTER fix  -> warning "Primary service ... has no color selector, using inverse of stage service color ..."
+# 4. swapNoColor + check   : swap and print the final selectors.
+pipeline:
+  name: pipeline_cds132171_helm_bg
+  identifier: pipeline_cds132171_helm_bg
+  clone:
+    disabled: true
+  stages:
+    - name: CDS-132171 helm BG missing color
+      id: helmBgMissingColor
+      service: service_helm_cds132171_bg
+      environment:
+        id: environment_env_2a02
+        deploy-to: infrastructure_kubernetes_5a5e
+      steps:
+        - name: Seed BG Deploy
+          id: seedDeploy
+          template:
+            uses: helmBlueGreenDeployStep
+            with:
+              release: cds132171-helm-bg
+        - name: Seed BG Swap
+          id: seedSwap
+          template:
+            uses: helmBlueGreenSwapStep
+            with:
+              release: cds132171-helm-bg
+        - name: Remove color from primary service
+          id: breakColor
+          run:
+            container:
+              image: bitnami/kubectl
+              connector: account.harnessImage
+              pull: if-not-exists
+            shell: bash
+            script: |-
+              set -eu
+              export KUBECONFIG=${{infra.PLUGIN_HARNESS_KUBE_CONFIG_PATH}}
+              NS=${{infra.namespace}}
+              kubectl get svc -n $NS -l app.kubernetes.io/managed-by=Helm -o custom-columns=NAME:.metadata.name,TYPE:.metadata.labels.harness\\.io/service-type,SELECTOR:.spec.selector
+              PRIMARY=$(kubectl get svc -n $NS -l harness.io/service-type=primary -o name | grep cds132171-helm-bg | head -1)
+              echo "primary service: $PRIMARY"
+              kubectl patch $PRIMARY -n $NS --type=json -p '[{"op":"remove","path":"/spec/selector/harness.io~1color"}]'
+              kubectl get $PRIMARY -n $NS -o jsonpath='{.spec.selector}'; echo
+        - name: BG Deploy with primary without color
+          id: deployNoColor
+          template:
+            uses: helmBlueGreenDeployStep
+            with:
+              release: cds132171-helm-bg
+        - name: BG Swap after fix
+          id: swapNoColor
+          template:
+            uses: helmBlueGreenSwapStep
+            with:
+              release: cds132171-helm-bg
+        - name: Print selectors
+          id: check
+          run:
+            container:
+              image: bitnami/kubectl
+              connector: account.harnessImage
+              pull: if-not-exists
+            shell: bash
+            script: |-
+              export KUBECONFIG=${{infra.PLUGIN_HARNESS_KUBE_CONFIG_PATH}}
+              kubectl get svc -n ${{infra.namespace}} -o custom-columns=NAME:.metadata.name,TYPE:.metadata.labels.harness\\.io/service-type,SELECTOR:.spec.selector | grep -E "NAME|cds132171"
+      runtime:
+        kubernetes:
+          namespace: default
+          connector: connector_K8sCluster_local
+          automount-service-token: true
+          pull: always
+      timeout: 20m

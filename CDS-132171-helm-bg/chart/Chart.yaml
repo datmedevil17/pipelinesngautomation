@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cds132171-helm-bg
+description: Helm chart for CDS-132171 Helm Blue/Green missing color repro.
+type: application
+version: 0.1.0
+appVersion: "1.0"

@@ -1,0 +1,27 @@
+# CDS-132171 -- Helm service for the Helm Blue/Green missing color repro.
+# Chart: CDS-132171-helm-bg/chart (one Deployment + one Service; the post-renderer
+# adds the color labels/selectors and the stage service).
+# Connector connector_Github_4137_classic points at datmedevil17/pipelinesngautomation,
+# which is the same repo as datmedevil17/test-test (renamed).
+service:
+  name: service_helm_cds132171_bg
+  identifier: service_helm_cds132171_bg
+  serviceDefinition:
+    type: NativeHelm
+    spec:
+      manifests:
+        - manifest:
+            identifier: helm_chart
+            type: HelmChart
+            spec:
+              store:
+                type: Github
+                spec:
+                  connectorRef: connector_Github_4137_classic
+                  gitFetchType: Branch
+                  branch: main
+                  folderPath: CDS-132171-helm-bg/chart
+              helmVersion: V3
+              skipResourceVersioning: false
+              enableDeclarativeRollback: false
+              fetchHelmChartMetadata: false
