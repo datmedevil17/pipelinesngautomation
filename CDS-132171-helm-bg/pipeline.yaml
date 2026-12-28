@@ -8,17 +8,18 @@
 #    AFTER fix  -> warning "Primary service ... has no color selector, using inverse of stage service color ..."
 # 4. swapNoColor + check   : swap and print the final selectors.
 pipeline:
-  name: pipeline_cds132171_helm_bg
-  identifier: pipeline_cds132171_helm_bg
   clone:
     disabled: true
   stages:
     - name: CDS-132171 helm BG missing color
       id: helmBgMissingColor
-      service: service_helm_cds132171_bg
+      service:
+        items:
+          - service_helm_cds132171_bg
       environment:
-        id: environment_env_2a02
-        deploy-to: infrastructure_kubernetes_5a5e
+        items:
+          - id: environment_env_2a02
+            deploy-to: infrastructure_kubernetes_5a5e
       steps:
         - name: Seed BG Deploy
           id: seedDeploy
@@ -75,7 +76,5 @@ pipeline:
       runtime:
         kubernetes:
           namespace: default
-          connector: connector_K8sCluster_local
-          automount-service-token: true
-          pull: always
+          connector: local_rancher_cluster
       timeout: 20m
