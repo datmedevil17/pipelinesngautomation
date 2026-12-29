@@ -1,0 +1,70 @@
+pipeline:
+  clone:
+    disabled: true
+  stages:
+  - name: Current behaviour
+    id: stage1
+    steps:
+    - name: Writer1 success
+      id: writer1
+      run:
+        container:
+          image: alpine
+          connector: account.harnessImage
+          pull: if-not-exists
+        shell: sh
+        script: |-
+          echo "FOO=one" >> $DRONE_OUTPUT
+        outputs:
+        - FOO
+      timeout: 5m
+    - name: Writer2 fails after writing output
+      id: writer2
+      run:
+        container:
+          image: alpine
+          connector: account.harnessImage
+          pull: if-not-exists
+        shell: sh
+        script: |-
+          echo "BAR=two" >> $DRONE_OUTPUT
+          exit 1
+        outputs:
+        - BAR
+      timeout: 5m
+    on-failure:
+      errors: all
+      action: stage-rollback
+    rollback:
+    - name: Rollback reads writer1
+      id: rb_read_ok
+      run:
+        container:
+          image: alpine
+          connector: account.harnessImage
+          pull: if-not-exists
+        shell: sh
+        script: |-
+          echo "writer1 FOO = ${{stage.steps.writer1.output.outputVariables.FOO}}"
+          echo "SEEN_FOO=${{stage.steps.writer1.output.outputVariables.FOO}}" >> $DRONE_OUTPUT
+        outputs:
+        - SEEN_FOO
+      timeout: 5m
+    - name: Rollback reads failed writer2
+      id: rb_read_failed
+      run:
+        container:
+          image: alpine
+          connector: account.harnessImage
+          pull: if-not-exists
+        shell: sh
+        script: |-
+          echo "writer2 BAR = ${{stage.steps.writer2.output.outputVariables.BAR}}"
+      timeout: 5m
+    runtime:
+      kubernetes:
+        namespace: default
+        connector: local_rancher_cluster
+        automount-service-token: true
+        pull: always
+    timeout: 10m
