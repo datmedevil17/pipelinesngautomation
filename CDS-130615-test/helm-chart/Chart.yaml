@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cds130615-helm
+description: CDS-130615 helm primary + InheritFromManifest values fixture
+type: application
+version: 0.1.0
+appVersion: "1.0"
