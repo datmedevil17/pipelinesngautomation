@@ -1,0 +1,4 @@
+appName: cds133701-bgchart
+replicaCount: 1
+image: nginx:1.25
+port: 80
