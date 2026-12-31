@@ -2,6 +2,24 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Values.appName }}-svc
+  annotations:
+    harness.io/primary-service: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.appName }}
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: {{ .Values.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.appName }}-stage-svc
+  annotations:
+    harness.io/stage-service: "true"
 spec:
   type: ClusterIP
   selector:
